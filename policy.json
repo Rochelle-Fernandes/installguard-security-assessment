@@ -52,8 +52,7 @@
       "category": "browser",
       "domains": [
         "google.com",
-        "dl.google.com",
-        "googlechrome.dmg"
+        "dl.google.com"
       ],
       "mac": true,
       "advisory_terms": [

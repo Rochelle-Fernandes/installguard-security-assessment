@@ -1,4 +1,5 @@
 import streamlit as st
+from chat import extract, missing, QUESTIONS, redact, normalize_with_model
 from engine import assess, load_policy
 from storage import save, list_requests, override, audit
 from evidence import lookup
@@ -35,7 +36,7 @@ def show_assessment(a):
     with st.expander('Evidence and policy snapshot'):
         st.json(a)
 
-intake, dashboard = st.tabs(['New request', 'Reviewer dashboard'])
+intake, dashboard, chat_tab = st.tabs(['New request', 'Reviewer dashboard', 'Chat intake'])
 with intake:
     st.subheader('Request software for your managed Mac')
     with st.form('request'):
@@ -86,3 +87,50 @@ with dashboard:
             st.dataframe(history, use_container_width=True, hide_index=True)
         else:
             st.caption('No reviewer overrides recorded.')
+
+with chat_tab:
+    st.subheader('Tell us what you need')
+    st.caption('Example: I need VS Code latest via Homebrew for developing the internal billing service.')
+    st.caption('Guided intake runs locally. The optional model receives only catalog software ID and validated version; business purpose and identity stay local.')
+    use_model = st.checkbox('Use configured model to normalize public software identifiers', value=False)
+    if 'chat_draft' not in st.session_state:
+        st.session_state.chat_draft = {}
+        st.session_state.chat_messages = []
+    if st.button('Start a new chat request'):
+        st.session_state.chat_draft = {}
+        st.session_state.chat_messages = []
+        st.rerun()
+    for role, message in st.session_state.chat_messages:
+        with st.chat_message(role):
+            st.write(message)
+    draft = st.session_state.chat_draft
+    field = missing(draft)
+    if field:
+        st.info(QUESTIONS[field])
+    message = st.chat_input('Describe your request or answer the question', disabled=field is None, max_chars=4000)
+    if message:
+        if draft:
+            draft[field] = message.strip()
+        else:
+            draft.update(extract(message))
+        st.session_state.chat_messages.append(('user', redact(message)))
+        if use_model:
+            draft, note = normalize_with_model(draft)
+            st.session_state.chat_messages.append(('assistant', note))
+        next_field = missing(draft)
+        st.session_state.chat_messages.append(('assistant', QUESTIONS[next_field] if next_field else 'Please confirm or edit the proposed request below.'))
+        st.session_state.chat_draft = draft
+        st.rerun()
+    if missing(draft) is None:
+        st.subheader('Proposed request — confirm before submitting')
+        st.caption(f"Identity from session: {employee['name']} · {employee['department']}")
+        with st.form('chat_confirmation'):
+            proposed = {key: st.text_area(label, draft[key], key='chat_' + key) for key, label in [('software', 'Software'), ('version', 'Version'), ('source', 'Source'), ('justification', 'Business purpose')]}
+            confirmed = st.form_submit_button('Confirm and submit request', type='primary')
+        if confirmed:
+            if not all(value.strip() for value in proposed.values()):
+                st.error('All fields are required.')
+            else:
+                rid, a = submit(proposed | {'employee': employee.copy()})
+                st.success(f'Chat request #{rid} saved through the same policy workflow.')
+                show_assessment(a)
