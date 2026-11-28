@@ -1,0 +1,18 @@
+{
+  "version": "2026-11-demo-1",
+  "minimum_justification_chars": 20,
+  "review_score": 30,
+  "weights": {"unknown_package": 40, "source_unverified": 40, "mac_unavailable": 50, "version_unverified": 25, "outdated_version": 35, "advisory_match": 70, "business_need": 20, "restricted_department": 35, "license_review": 30, "banned_category": 80},
+  "banned_categories": ["remote_access", "peer_to_peer", "anonymizer"],
+  "department_access": {"packet_capture": ["Network Engineering", "Security Engineering"]},
+  "packages": {
+    "visual-studio-code": {"name": "Visual Studio Code", "aliases": ["vs code", "vscode", "visual studio code"], "category": "development", "domains": ["code.visualstudio.com", "update.code.visualstudio.com"], "mac": true},
+    "google-chrome": {"name": "Google Chrome", "aliases": ["chrome", "google chrome"], "category": "browser", "domains": ["google.com", "dl.google.com", "googlechrome.dmg"], "mac": true},
+    "anydesk": {"name": "AnyDesk", "aliases": ["anydesk"], "category": "remote_access", "domains": ["anydesk.com"], "mac": true},
+    "qbittorrent": {"name": "qBittorrent", "aliases": ["qbittorrent"], "category": "peer_to_peer", "domains": ["qbittorrent.org"], "mac": true},
+    "notepad-plus-plus": {"name": "Notepad++", "aliases": ["notepad++", "notepad plus plus"], "category": "editor", "domains": ["notepad-plus-plus.org"], "mac": false},
+    "docker-desktop": {"name": "Docker Desktop", "aliases": ["docker", "docker desktop"], "category": "development", "domains": ["docker.com"], "mac": true, "license_review": true},
+    "wireshark": {"name": "Wireshark", "aliases": ["wireshark"], "category": "packet_capture", "domains": ["wireshark.org"], "mac": true},
+    "tor-browser": {"name": "Tor Browser", "aliases": ["tor", "tor browser"], "category": "anonymizer", "domains": ["torproject.org"], "mac": true}
+  }
+}
