@@ -11,8 +11,6 @@ uv sync --frozen
 uv run streamlit run app.py
 ```
 
-Open **http://localhost:8501**. No API key is required. In the reviewer dashboard, click **Load nine demo scenarios** for the exact assessment cases. Seeding is idempotent for the same request, policy, and evidence mode. Requests live in `requests.sqlite3`, which is intentionally excluded from Git.
-
 Alternative for machines with Python and pip: `python3 -m pip install -r requirements.txt`, then `python3 -m streamlit run app.py`. The initial machine had neither pip nor working `venv` support, so the implementation environment was bootstrapped with uv instead of changing system Python.
 
 ## Architecture
@@ -105,31 +103,3 @@ Tests cover the nine scenarios, failed/malformed evidence, deceptive and malform
 Chat extracts known software names, versions, source, and purpose locally. Missing values trigger guided questions. A proposed request is editable and must be explicitly confirmed. Confirmation invokes the same submit/evidence/policy/storage function as the form.
 
 Without a key, guided mode works fully offline with fixture evidence. To enable optional model normalization, set `OPENAI_API_KEY` and `OPENAI_MODEL` in the process environment and check the chat opt-in box. No model is selected implicitly. Only an already-validated catalog software ID and numeric version or `latest` are sent; raw chat, business purpose, source URLs, employee profile, and external metadata are excluded. Transcript display masks common secrets, email addresses, and URL query strings. This redactor is not a comprehensive DLP system, so raw text is never sent to the model.
-
-The model receives no tools and cannot return identity, department, approval, or arbitrary extra fields. The response must contain exactly two string fields with unchanged software identity and version. Invalid output, refusal, timeout, or missing configuration returns to guided mode. Requests use `store: false`; there is no raw prompt/response application logging. The API schema was checked against [official OpenAI documentation](https://developers.openai.com/api/reference/resources/chat/subresources/completions/methods/create).
-
-## Ten-minute presentation
-
-1. **0:00–1:30:** show the flow diagram; explain why deterministic policy owns decisions and the model only assists intake.
-2. **1:30–3:00:** select fixture mode, submit VS Code via Homebrew, then open the stored request and its evidence. Switch to live mode for a current check if the network is available.
-3. **3:00–4:30:** show Chrome “114” rejection, its policy floor, and the distinction from the narrower patch-specific advisory. Explain why a vendor portal request is escalated to a supported alternative rather than silently accepting old software.
-4. **4:30–6:00:** compare the two Wireshark requests and Docker licensing review. Show one required-evidence failure if offline.
-5. **6:00–7:00:** show Tor's fake CISO instruction and unchanged category block.
-6. **7:00–8:00:** override Docker with a concrete demo reason such as “Procurement entitlement verified in ticket SEC-42.” Show original decision, current decision, and timestamped history. A demo claim is not actual procurement evidence.
-7. **8:00–9:00:** optional chat: “I need VS Code latest via Homebrew for developing the internal billing service.” Review and confirm.
-8. **9:00–10:00:** show test results, Git level commits, two AI mistakes, and the limitations below.
-
-## Q&A and limitations
-
-- **How could this be tricked?** Catalog identity and hostname matching are not installer verification. A compromised publisher or supply chain could still pass; a long fabricated purpose can pass the completeness check. Next steps are Apple code-signing/notarization checks, exact download provenance/checksum verification, comprehensive version advisories, and authenticated ticket-based business approvals.
-- **False positive or false negative?** A false approval on a managed endpoint can create compromise and lateral movement. Uncertainty therefore goes to review, accepting a higher manual-review burden. Explicit bans reject independently of scores.
-- **What if a new exploit appears tomorrow?** This prototype stores point-in-time assessments and does not recheck them automatically. Production needs scheduled re-evaluation, inventory matching, alerts, expiry, and revocation/quarantine through MDM.
-- **Should an LLM decide?** No. Its output can be inaccurate and manipulated. The deterministic engine remains authoritative; text claiming CISO authorization cannot modify policy.
-- **How does approval control installation?** It currently does not. Production would bind a time-limited approval to authenticated user, device, package, version, and verified installer digest, then expose it through a Jamf/Intune/Kandji self-service workflow. Endpoint controls must prevent bypass.
-- **Other limits:** mock employee/reviewer identity and a shared sidebar instead of SSO/RBAC; local SQLite without encryption or tamper-proof external audit; no TLS/reverse proxy configuration; synthetic fixture mode is accessible for demonstration; no device OS/architecture lookup; no cryptographic installer check; limited KEV coverage; no entitlement integration; no semantic validation of business purpose. Reviewer overrides are powerful and can even supersede blocks in this prototype; production requires privileged, authenticated exception approvals with expiry. Historical assessments are not silently rewritten when JSON policy changes.
-
-## Completed scope and additions
-
-Core assessment levels L1–L3 are implemented. Beyond those, this project adds optional guided chat with confirmation, narrowly scoped optional model normalization, immutable policy snapshots/hashes, regression/UI tests, live/fixture separation, and presentation/Q&A notes. These are stretch additions, not a claim of full production readiness. The app does not provide production enforcement, automated rechecks, or a verified live model integration.
-
-Separate commits are preserved for each assessment level. Never commit `.env`, API keys, local request databases, or employee data.
