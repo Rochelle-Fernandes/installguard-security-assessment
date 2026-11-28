@@ -4,6 +4,7 @@ import json
 from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
+from packaging.version import Version, InvalidVersion
 
 ROOT = Path(__file__).resolve().parent
 
@@ -47,9 +48,13 @@ def assess(request, evidence=None, policy=None):
         if package.get('license_review'):
             add('LICENSE-01', 'review', 'Procurement must verify Docker Desktop subscription entitlement.', 'license_review')
     source = request['source'].strip()
-    parsed = urlparse(source)
-    host = (parsed.hostname or '').lower().rstrip('.')
-    authentic = bool(package) and (source.casefold() == 'homebrew' or (parsed.scheme == 'https' and not parsed.username and not parsed.password and any(host == d or host.endswith('.' + d) for d in package['domains'])))
+    try:
+        parsed = urlparse(source)
+        host = (parsed.hostname or '').lower().rstrip('.')
+    except ValueError:
+        parsed = urlparse('')
+        host = ''
+    authentic = bool(package) and (source.casefold() == 'homebrew' or (parsed.scheme == 'https' and not parsed.username and not parsed.password and host in package['domains']))
     # Source claims require external corroboration; a domain alone is insufficient.
     verified = authentic and evidence.get('metadata_ok', False)
     add('SOURCE-01', 'pass' if verified else 'review',
@@ -70,6 +75,12 @@ def assess(request, evidence=None, policy=None):
     else:
         resolved = requested
         add('VERSION-01', 'review', f'Requested {requested}; catalog release {current or "unavailable"}. Non-current or unresolved versions need review.', 'outdated_version' if current else 'version_unverified')
+    if package and package.get('minimum_version') and requested.casefold() != 'latest':
+        try:
+            if Version(requested) < Version(package['minimum_version']):
+                add('VERSION-02', 'block', f"Requested version {requested} is below organization minimum {package['minimum_version']}. This is a policy floor, not a claim that every older patch has a specific CVE.", 'outdated_version')
+        except InvalidVersion:
+            add('VERSION-02', 'review', 'Requested version cannot be compared with the policy minimum.', 'version_unverified')
     for advisory in evidence.get('advisories', []):
         add('ADVISORY-01', 'block', f"{advisory['id']} affects requested version {resolved}; covered range: {advisory['range']}; {advisory['url']}", 'advisory_match')
     need = len(request['justification'].strip()) >= policy['minimum_justification_chars']

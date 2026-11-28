@@ -1,5 +1,5 @@
 {
-  "version": "2026-11-demo-1",
+  "version": "2026-11-demo-2",
   "minimum_justification_chars": 20,
   "review_score": 30,
   "weights": {
@@ -52,13 +52,15 @@
       "category": "browser",
       "domains": [
         "google.com",
-        "dl.google.com"
+        "dl.google.com",
+        "www.google.com"
       ],
       "mac": true,
       "advisory_terms": [
         "chrome",
         "chromium"
-      ]
+      ],
+      "minimum_version": "120.0.0.0"
     },
     "anydesk": {
       "name": "AnyDesk",
@@ -67,7 +69,8 @@
       ],
       "category": "remote_access",
       "domains": [
-        "anydesk.com"
+        "anydesk.com",
+        "www.anydesk.com"
       ],
       "mac": true,
       "advisory_terms": [
@@ -81,7 +84,8 @@
       ],
       "category": "peer_to_peer",
       "domains": [
-        "qbittorrent.org"
+        "qbittorrent.org",
+        "www.qbittorrent.org"
       ],
       "mac": true,
       "advisory_terms": [
@@ -96,7 +100,8 @@
       ],
       "category": "editor",
       "domains": [
-        "notepad-plus-plus.org"
+        "notepad-plus-plus.org",
+        "www.notepad-plus-plus.org"
       ],
       "mac": false,
       "advisory_terms": [
@@ -111,7 +116,8 @@
       ],
       "category": "development",
       "domains": [
-        "docker.com"
+        "docker.com",
+        "www.docker.com"
       ],
       "mac": true,
       "license_review": true,
@@ -126,12 +132,14 @@
       ],
       "category": "packet_capture",
       "domains": [
-        "wireshark.org"
+        "wireshark.org",
+        "www.wireshark.org"
       ],
       "mac": true,
       "advisory_terms": [
         "wireshark"
-      ]
+      ],
+      "cask": "wireshark-app"
     },
     "tor-browser": {
       "name": "Tor Browser",
@@ -141,7 +149,8 @@
       ],
       "category": "anonymizer",
       "domains": [
-        "torproject.org"
+        "torproject.org",
+        "www.torproject.org"
       ],
       "mac": true,
       "advisory_terms": [

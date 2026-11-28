@@ -34,7 +34,7 @@ def lookup(request, mode='live', policy=None):
         result.update(mode='DEMO FIXTURE — simulated evidence, not a live security check', checked_at=now())
         if token == 'google-chrome':
             try:
-                if Version(request['version']) < Version('114.0.5735.106'):
+                if request['version'].count('.') == 3 and Version(request['version']) < Version('114.0.5735.106'):
                     result['advisories'] = [{'id': 'CVE-2023-3079', 'range': '<114.0.5735.106 on macOS', 'url': CHROME_ADVISORY}]
             except InvalidVersion:
                 pass
@@ -43,7 +43,8 @@ def lookup(request, mode='live', policy=None):
     if not package or not package['mac']:
         result['checks'].append({'service': 'Homebrew', 'status': 'unavailable', 'checked_at': now(), 'detail': 'No supported cask mapping; no user-provided URL was fetched.'})
         return result
-    metadata_url = f'https://formulae.brew.sh/api/cask/{token}.json'
+    cask = package.get('cask', token)
+    metadata_url = f'https://formulae.brew.sh/api/cask/{cask}.json'
     urls = [metadata_url, KEV]
     if token == 'google-chrome':
         urls.append(CHROME_ADVISORY)
@@ -59,19 +60,23 @@ def lookup(request, mode='live', policy=None):
             result['checks'].append({'service': 'Homebrew' if url == metadata_url else 'Advisory source', 'url': url, 'checked_at': now(), 'status': 'failed' if error else 'retrieved', 'detail': error or 'Public feed retrieved; interpretation below.'})
     try:
         meta = json.loads(fetched[metadata_url])
+        if not isinstance(meta, dict) or any(not isinstance(meta.get(key), str) or not meta[key] for key in ['token', 'homepage', 'version']):
+            raise ValueError('Invalid Homebrew identity/version fields')
+        if meta.get('depends_on') is not None and not isinstance(meta['depends_on'], dict):
+            raise ValueError('Invalid macOS metadata')
         homepage = meta['homepage']
         host = (urlparse(homepage).hostname or '').lower()
-        publisher_match = any(host == d or host.endswith('.' + d) for d in package['domains'])
-        result['metadata_ok'] = meta['token'] == token and publisher_match and not meta.get('disabled', False)
+        publisher_match = host in package['domains']
+        result['metadata_ok'] = meta['token'] == cask and publisher_match and not meta.get('disabled', False) and not meta.get('deprecated', False)
         result.update(latest_version=meta['version'], publisher_url=homepage, download_url=meta.get('url'), cask_url=metadata_url,
-                      macos_requirements=meta.get('depends_on', {}).get('macos'), metadata_names=meta.get('name', []))
+                      macos_requirements=(meta.get('depends_on') or {}).get('macos'), metadata_names=meta.get('name', []))
         result['checks'].append({'service': 'Identity validation', 'status': 'pass' if result['metadata_ok'] else 'failed', 'checked_at': now(), 'detail': 'Exact cask token, enabled package, and catalog publisher domain checked.'})
     except (ValueError, TypeError, KeyError):
         result['checks'].append({'service': 'Identity validation', 'status': 'failed', 'checked_at': now(), 'detail': 'Missing or invalid metadata schema.'})
     try:
         kev = json.loads(fetched[KEV])
         entries = kev['vulnerabilities']
-        if not isinstance(entries, list) or not entries:
+        if not isinstance(entries, list) or not entries or any(not isinstance(v, dict) for v in entries):
             raise ValueError('Invalid KEV schema')
         terms = package['advisory_terms']
         matches = [v for v in entries if any(term in (str(v.get('vendorProject', '')) + ' ' + str(v.get('product', ''))).casefold() for term in terms)]
@@ -83,7 +88,7 @@ def lookup(request, mode='live', policy=None):
             resolved = result.get('latest_version') if request['version'].casefold() == 'latest' else request['version']
             if 'CVE-2023-3079' in page and '114.0.5735.106' in page:
                 try:
-                    if Version(resolved) < Version('114.0.5735.106'):
+                    if resolved.count('.') == 3 and Version(resolved) < Version('114.0.5735.106'):
                         result['advisories'].append({'id': 'CVE-2023-3079', 'range': '<114.0.5735.106 on macOS', 'url': CHROME_ADVISORY})
                 except (InvalidVersion, TypeError):
                     pass

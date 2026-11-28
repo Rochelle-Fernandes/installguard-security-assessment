@@ -1,0 +1,6 @@
+[project]
+name = "installguard"
+version = "0.1.0"
+description = "Explainable software install approvals for managed Macs"
+requires-python = ">=3.11"
+dependencies = ["streamlit>=1.67,<2", "requests>=2.32,<3", "packaging>=24,<27"]

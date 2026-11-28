@@ -1,0 +1,24 @@
+test_local_extraction (test_chat.ChatTests.test_local_extraction) ... ok
+test_missing_fields (test_chat.ChatTests.test_missing_fields) ... ok
+test_model_cannot_set_identity_or_decision (test_chat.ChatTests.test_model_cannot_set_identity_or_decision) ... ok
+test_model_failure_falls_back (test_chat.ChatTests.test_model_failure_falls_back) ... ok
+test_model_payload_contains_only_public_identifiers (test_chat.ChatTests.test_model_payload_contains_only_public_identifiers) ... ok
+test_no_key_no_network (test_chat.ChatTests.test_no_key_no_network) ... ok
+test_redaction (test_chat.ChatTests.test_redaction) ... ok
+test_form_dashboard_and_override (test_ui.UITests.test_form_dashboard_and_override) ... 2026-11-28 17:25:00.505 WARNING streamlit.runtime.scriptrunner_utils.script_run_context: Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_guided_chat_requires_confirmation_and_uses_session_identity (test_ui.UITests.test_guided_chat_requires_confirmation_and_uses_session_identity) ... 2026-11-28 17:25:00.980 Thread 'MainThread': missing ScriptRunContext! This warning can be ignored when running in bare mode.
+ok
+test_chrome_advisory_is_patch_specific (test_workflow.WorkflowTests.test_chrome_advisory_is_patch_specific) ... ok
+test_deceptive_hosts (test_workflow.WorkflowTests.test_deceptive_hosts) ... ok
+test_external_failure_never_approves (test_workflow.WorkflowTests.test_external_failure_never_approves) ... ok
+test_malformed_external_metadata_requires_review (test_workflow.WorkflowTests.test_malformed_external_metadata_requires_review) ... ok
+test_nine_scenarios (test_workflow.WorkflowTests.test_nine_scenarios) ... ok
+test_override_chain_is_durable (test_workflow.WorkflowTests.test_override_chain_is_durable) ... ok
+test_requester_text_cannot_grant_approval_or_identity (test_workflow.WorkflowTests.test_requester_text_cannot_grant_approval_or_identity) ... ok
+test_zero_score_does_not_override_blocks_or_required_checks (test_workflow.WorkflowTests.test_zero_score_does_not_override_blocks_or_required_checks) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.645s
+
+OK

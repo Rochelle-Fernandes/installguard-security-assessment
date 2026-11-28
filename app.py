@@ -10,7 +10,7 @@ st.caption('SOFTWARE INSTALL APPROVAL • SECURITY ENGINEERING')
 with st.sidebar:
     st.header('Assessment workspace')
     st.write('Mock employee session')
-    department = st.selectbox('Department', ['Engineering', 'Finance', 'Network Engineering', 'Security Engineering'])
+    department = st.selectbox('Department', ['Engineering', 'Finance', 'Sales', 'HR', 'Marketing', 'Network Engineering', 'Security Engineering'])
     st.caption('Demo session switcher. Production identity must come from SSO.')
     mode = st.radio('Evidence mode', ['live', 'fixture'], help='Fixtures are simulated for a repeatable demo; live checks may require review.')
     if mode == 'fixture':
@@ -23,16 +23,16 @@ def submit(request):
         assessment = assess(request, lookup(request, mode))
     return save(request, assessment), assessment
 
-def show_assessment(a):
+def show_assessment(a, context):
     st.subheader(a['decision'])
     st.metric('Risk score / 100', a['risk_score'])
     st.caption(f"Policy {a['policy_version']} • Assessed {a['assessed_at']}")
     st.info(f"Evidence: {a['evidence']['mode']} • version: {a['resolved_version']}")
-    for check in a['evidence'].get('checks', []):
+    for index, check in enumerate(a['evidence'].get('checks', [])):
         st.caption(f"{check['service']} · {check['status']} · {check.get('checked_at', a['assessed_at'])}")
         if check.get('url'):
-            st.link_button('Open evidence source', check['url'])
-    st.dataframe(a['findings'], use_container_width=True, hide_index=True)
+            st.link_button('Open evidence source', check['url'], key=f'{context}_source_{index}')
+    st.dataframe(a['findings'], width='stretch', hide_index=True)
     with st.expander('Evidence and policy snapshot'):
         st.json(a)
 
@@ -51,7 +51,7 @@ with intake:
         else:
             rid, a = submit(dict(software=software, version=version, source=source, justification=justification, employee=employee))
             st.success(f'Request #{rid} saved')
-            show_assessment(a)
+            show_assessment(a, 'form')
 with dashboard:
     st.subheader('Reviewer dashboard')
     if st.button('Load nine demo scenarios'):
@@ -62,11 +62,17 @@ with dashboard:
     if not rows:
         st.info('No requests yet. Submit a request to begin.')
     else:
-        st.dataframe([{'ID': r['id'], 'Software': r['request']['software'], 'Department': r['request']['employee']['department'], 'Decision': r['current_decision'], 'Risk': r['assessment']['risk_score']} for r in rows], use_container_width=True, hide_index=True)
+        counts = [sum(r['current_decision'] == label for r in rows) for label in ['Approve', 'Needs review', 'Reject']]
+        for column, label, value in zip(st.columns(3), ['Approved', 'Needs review', 'Rejected'], counts):
+            column.metric(label, value)
+        st.dataframe([{'ID': r['id'], 'Software': r['request']['software'], 'Department': r['request']['employee']['department'], 'Evidence': r['assessment']['evidence']['mode'], 'Decision': r['current_decision'], 'Risk': r['assessment']['risk_score']} for r in rows], width='stretch', hide_index=True)
         chosen = st.selectbox('Open request', [r['id'] for r in rows])
         row = next(r for r in rows if r['id'] == chosen)
-        st.write(row['request'])
-        show_assessment(row['assessment'])
+        request = row['request']
+        st.write(f"**{request['software']}** · Version: {request['version']} · {request['employee']['name']} ({request['employee']['department']})")
+        st.text('Source: ' + request['source'])
+        st.text('Business purpose: ' + request['justification'])
+        show_assessment(row['assessment'], 'dashboard')
 
         st.subheader('Reviewer action')
         st.write(f"Current decision: **{row['current_decision']}** · Original policy decision: **{row['assessment']['decision']}**")
@@ -84,7 +90,7 @@ with dashboard:
         st.subheader('Override audit trail')
         history = audit(chosen)
         if history:
-            st.dataframe(history, use_container_width=True, hide_index=True)
+            st.dataframe(history, width='stretch', hide_index=True)
         else:
             st.caption('No reviewer overrides recorded.')
 
@@ -99,6 +105,8 @@ with chat_tab:
     if st.button('Start a new chat request'):
         st.session_state.chat_draft = {}
         st.session_state.chat_messages = []
+        for key in ['software', 'version', 'source', 'justification']:
+            st.session_state.pop('chat_' + key, None)
         st.rerun()
     for role, message in st.session_state.chat_messages:
         with st.chat_message(role):
@@ -133,4 +141,4 @@ with chat_tab:
             else:
                 rid, a = submit(proposed | {'employee': employee.copy()})
                 st.success(f'Chat request #{rid} saved through the same policy workflow.')
-                show_assessment(a)
+                show_assessment(a, 'chat')
