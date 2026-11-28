@@ -1,6 +1,7 @@
 import streamlit as st
 from engine import assess, load_policy
 from storage import save, list_requests
+from evidence import lookup
 
 st.set_page_config(page_title='InstallGuard · Security Engineering', page_icon='🛡️', layout='wide')
 st.title('InstallGuard')
@@ -10,17 +11,29 @@ with st.sidebar:
     st.write('Mock employee session')
     department = st.selectbox('Department', ['Engineering', 'Finance', 'Network Engineering', 'Security Engineering'])
     st.caption('Demo session switcher. Production identity must come from SSO.')
+    mode = st.radio('Evidence mode', ['live', 'fixture'], help='Fixtures are simulated for a repeatable demo; live checks may require review.')
+    if mode == 'fixture':
+        st.warning('DEMO FIXTURES · not current evidence')
     st.caption(f"Policy {load_policy()['version']}")
 employee = {'id': 'EMP-1042', 'name': 'Alex Morgan', 'department': department}
 
 def submit(request):
-    assessment = assess(request)
+    with st.spinner('Checking public software evidence…'):
+        assessment = assess(request, lookup(request, mode))
     return save(request, assessment), assessment
 
 def show_assessment(a):
     st.subheader(a['decision'])
     st.metric('Risk score / 100', a['risk_score'])
+    mode = st.radio('Evidence mode', ['live', 'fixture'], help='Fixtures are simulated for a repeatable demo; live checks may require review.')
+    if mode == 'fixture':
+        st.warning('DEMO FIXTURES · not current evidence')
     st.caption(f"Policy {a['policy_version']} • Assessed {a['assessed_at']}")
+    st.info(f"Evidence: {a['evidence']['mode']} • version: {a['resolved_version']}")
+    for check in a['evidence'].get('checks', []):
+        st.caption(f"{check['service']} · {check['status']} · {check.get('checked_at', a['assessed_at'])}")
+        if check.get('url'):
+            st.link_button('Open evidence source', check['url'])
     st.dataframe(a['findings'], use_container_width=True, hide_index=True)
     with st.expander('Evidence and policy snapshot'):
         st.json(a)

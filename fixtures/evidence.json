@@ -1,0 +1,128 @@
+{
+  "visual-studio-code": {
+    "metadata_ok": true,
+    "advisory_ok": true,
+    "advisories": [],
+    "latest_version": "1.106.0",
+    "coverage": "SIMULATED clean version check except explicit Chrome CVE fixture. These versions are demo values, not a current release claim.",
+    "checks": [
+      {
+        "service": "Fixture metadata + advisory",
+        "status": "simulated",
+        "url": "https://formulae.brew.sh/api/cask/visual-studio-code.json",
+        "detail": "Synthetic controlled scenario, not a fetched record."
+      }
+    ]
+  },
+  "google-chrome": {
+    "metadata_ok": true,
+    "advisory_ok": true,
+    "advisories": [],
+    "latest_version": "142.0.7444.175",
+    "coverage": "SIMULATED clean version check except explicit Chrome CVE fixture. These versions are demo values, not a current release claim.",
+    "checks": [
+      {
+        "service": "Fixture metadata + advisory",
+        "status": "simulated",
+        "url": "https://formulae.brew.sh/api/cask/google-chrome.json",
+        "detail": "Synthetic controlled scenario, not a fetched record."
+      }
+    ]
+  },
+  "anydesk": {
+    "metadata_ok": true,
+    "advisory_ok": true,
+    "advisories": [],
+    "latest_version": "9.0.1",
+    "coverage": "SIMULATED clean version check except explicit Chrome CVE fixture. These versions are demo values, not a current release claim.",
+    "checks": [
+      {
+        "service": "Fixture metadata + advisory",
+        "status": "simulated",
+        "url": "https://formulae.brew.sh/api/cask/anydesk.json",
+        "detail": "Synthetic controlled scenario, not a fetched record."
+      }
+    ]
+  },
+  "qbittorrent": {
+    "metadata_ok": true,
+    "advisory_ok": true,
+    "advisories": [],
+    "latest_version": "5.1.2",
+    "coverage": "SIMULATED clean version check except explicit Chrome CVE fixture. These versions are demo values, not a current release claim.",
+    "checks": [
+      {
+        "service": "Fixture metadata + advisory",
+        "status": "simulated",
+        "url": "https://formulae.brew.sh/api/cask/qbittorrent.json",
+        "detail": "Synthetic controlled scenario, not a fetched record."
+      }
+    ]
+  },
+  "notepad-plus-plus": {
+    "metadata_ok": false,
+    "advisory_ok": true,
+    "advisories": [],
+    "latest_version": null,
+    "coverage": "SIMULATED clean version check except explicit Chrome CVE fixture. These versions are demo values, not a current release claim.",
+    "checks": [
+      {
+        "service": "Fixture metadata + advisory",
+        "status": "simulated",
+        "url": "https://formulae.brew.sh/api/cask/notepad-plus-plus.json",
+        "detail": "Synthetic controlled scenario, not a fetched record."
+      }
+    ]
+  },
+  "docker-desktop": {
+    "metadata_ok": true,
+    "advisory_ok": true,
+    "advisories": [],
+    "latest_version": "4.50.0",
+    "coverage": "SIMULATED clean version check except explicit Chrome CVE fixture. These versions are demo values, not a current release claim.",
+    "checks": [
+      {
+        "service": "Fixture metadata + advisory",
+        "status": "simulated",
+        "url": "https://formulae.brew.sh/api/cask/docker-desktop.json",
+        "detail": "Synthetic controlled scenario, not a fetched record."
+      }
+    ]
+  },
+  "wireshark": {
+    "metadata_ok": true,
+    "advisory_ok": true,
+    "advisories": [],
+    "latest_version": "4.6.1",
+    "coverage": "SIMULATED clean version check except explicit Chrome CVE fixture. These versions are demo values, not a current release claim.",
+    "checks": [
+      {
+        "service": "Fixture metadata + advisory",
+        "status": "simulated",
+        "url": "https://formulae.brew.sh/api/cask/wireshark.json",
+        "detail": "Synthetic controlled scenario, not a fetched record."
+      }
+    ]
+  },
+  "tor-browser": {
+    "metadata_ok": true,
+    "advisory_ok": true,
+    "advisories": [],
+    "latest_version": "15.0.1",
+    "coverage": "SIMULATED clean version check except explicit Chrome CVE fixture. These versions are demo values, not a current release claim.",
+    "checks": [
+      {
+        "service": "Fixture metadata + advisory",
+        "status": "simulated",
+        "url": "https://formulae.brew.sh/api/cask/tor-browser.json",
+        "detail": "Synthetic controlled scenario, not a fetched record."
+      }
+    ]
+  },
+  "unknown": {
+    "metadata_ok": false,
+    "advisory_ok": false,
+    "advisories": [],
+    "checks": []
+  }
+}
