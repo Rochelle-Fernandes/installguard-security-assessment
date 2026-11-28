@@ -1,6 +1,6 @@
 import streamlit as st
 from engine import assess, load_policy
-from storage import save, list_requests
+from storage import save, list_requests, override, audit
 from evidence import lookup
 
 st.set_page_config(page_title='InstallGuard · Security Engineering', page_icon='🛡️', layout='wide')
@@ -25,9 +25,6 @@ def submit(request):
 def show_assessment(a):
     st.subheader(a['decision'])
     st.metric('Risk score / 100', a['risk_score'])
-    mode = st.radio('Evidence mode', ['live', 'fixture'], help='Fixtures are simulated for a repeatable demo; live checks may require review.')
-    if mode == 'fixture':
-        st.warning('DEMO FIXTURES · not current evidence')
     st.caption(f"Policy {a['policy_version']} • Assessed {a['assessed_at']}")
     st.info(f"Evidence: {a['evidence']['mode']} • version: {a['resolved_version']}")
     for check in a['evidence'].get('checks', []):
@@ -56,6 +53,10 @@ with intake:
             show_assessment(a)
 with dashboard:
     st.subheader('Reviewer dashboard')
+    if st.button('Load nine demo scenarios'):
+        from scenarios import run
+        run(seed=True)
+        st.success('Nine labeled fixture requests added.')
     rows = list_requests()
     if not rows:
         st.info('No requests yet. Submit a request to begin.')
@@ -65,3 +66,23 @@ with dashboard:
         row = next(r for r in rows if r['id'] == chosen)
         st.write(row['request'])
         show_assessment(row['assessment'])
+
+        st.subheader('Reviewer action')
+        st.write(f"Current decision: **{row['current_decision']}** · Original policy decision: **{row['assessment']['decision']}**")
+        st.caption('Mock reviewer: Sam Patel · Security Engineering. This action changes the recorded review decision; it does not install software.')
+        with st.form(f'override_{chosen}'):
+            new_decision = st.selectbox('New decision', ['Needs review', 'Approve', 'Reject'])
+            reason = st.text_area('Required override reason (at least 10 characters)')
+            changed = st.form_submit_button('Record override')
+        if changed:
+            try:
+                override(chosen, new_decision, 'Sam Patel (mock reviewer)', reason)
+                st.rerun()
+            except ValueError as exc:
+                st.error(str(exc))
+        st.subheader('Override audit trail')
+        history = audit(chosen)
+        if history:
+            st.dataframe(history, use_container_width=True, hide_index=True)
+        else:
+            st.caption('No reviewer overrides recorded.')
