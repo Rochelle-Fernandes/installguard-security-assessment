@@ -130,6 +130,6 @@ The model receives no tools and cannot return identity, department, approval, or
 
 ## Completed scope and additions
 
-Core assessment levels L1–L3 are implemented. Beyond those, this project adds optional guided chat with confirmation, narrowly scoped optional model normalization, immutable policy snapshots/hashes, regression/UI tests, live/fixture separation, and presentation/Q&A notes. It does not claim production enforcement, automated rechecks, or a verified live model integration.
+Core assessment levels L1–L3 are implemented. Beyond those, this project adds optional guided chat with confirmation, narrowly scoped optional model normalization, immutable policy snapshots/hashes, regression/UI tests, live/fixture separation, and presentation/Q&A notes. These are stretch additions, not a claim of full production readiness. The app does not provide production enforcement, automated rechecks, or a verified live model integration.
 
-Local commits are included for each assessment level. A GitHub push requires a destination repository URL; none was present in the initial workspace. Never commit `.env`, API keys, local request databases, or employee data.
+Separate commits are preserved for each assessment level. Never commit `.env`, API keys, local request databases, or employee data.
